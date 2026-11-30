@@ -187,10 +187,29 @@ async function refreshDiag() {
   } catch (e) { /* Server kurz weg -> alten Stand behalten */ }
 }
 
+// Neue Programmversion eingespielt (Webserver nach einem Update neu gestartet) -> einmal komplett
+// neu laden, damit das neue Skript/CSS aktiv wird. Pro Wechsel alt -> neu höchstens einmal: liefert
+// der Browser danach trotzdem die alte Seite, bleibt sie stehen statt ständig neu zu laden.
+function isNewVersion(v) {
+  const mine = document.body.dataset.version;
+  if (!v || !mine || v === mine) return false;
+  const key = "raspy-reload:" + location.pathname, step = mine + ">" + v;
+  try {
+    if (sessionStorage.getItem(key) === step) return false;
+    sessionStorage.setItem(key, step);
+    return true;
+  } catch (e) {
+    return false;   // ohne Speicher lieber nicht neu laden als womöglich immer wieder
+  }
+}
+
 async function refresh() {
   try {
     const r = await fetch("/api/thermal", { cache: "no-store" });
-    if (r.ok) render(await r.json());
+    if (!r.ok) return;
+    const d = await r.json();
+    if (isNewVersion(d.version)) { location.reload(); return; }
+    render(d);
   } catch (e) { /* Server kurz weg -> alten Stand behalten */ }
 }
 

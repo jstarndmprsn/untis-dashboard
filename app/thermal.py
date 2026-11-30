@@ -22,7 +22,7 @@ import time
 from collections import deque
 
 import psutil
-from flask import abort, jsonify, render_template, request
+from flask import abort, current_app, jsonify, render_template, request
 
 import config
 
@@ -204,6 +204,7 @@ def init(app):
             "cur": cur, "hist": hist, "throttled": throttled,
             "procs": top_processes(), "guard": guard_state(),
             "limits": {"warn": TEMP_WARN, "fan_emergency": TEMP_FAN_EMERGENCY, "fan_max_rpm": FAN_MAX_RPM},
+            "version": current_app.config.get("RASPY_VERSION", ""),   # Update -> Seite lädt einmal neu
         })
 
     register_diag(app)

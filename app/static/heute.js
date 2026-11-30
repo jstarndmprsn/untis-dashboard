@@ -211,6 +211,22 @@ function render() {
   renderStatus();
 }
 
+// Neue Programmversion eingespielt (Webserver nach einem Update neu gestartet) -> einmal komplett
+// neu laden, damit das neue Skript/CSS aktiv wird. Pro Wechsel alt -> neu höchstens einmal: liefert
+// der Browser danach trotzdem die alte Seite, bleibt sie stehen statt ständig neu zu laden.
+function isNewVersion(v) {
+  const mine = document.body.dataset.version;
+  if (!v || !mine || v === mine) return false;
+  const key = "raspy-reload:" + location.pathname, step = mine + ">" + v;
+  try {
+    if (sessionStorage.getItem(key) === step) return false;
+    sessionStorage.setItem(key, step);
+    return true;
+  } catch (e) {
+    return false;   // ohne Speicher lieber nicht neu laden als womöglich immer wieder
+  }
+}
+
 async function refresh() {
   try {
     const r = await fetch("/api/heute" + location.search, { cache: "no-store" });
@@ -220,6 +236,7 @@ async function refresh() {
     if (txt !== lastJson) {
       lastJson = txt;
       data = JSON.parse(txt);
+      if (isNewVersion(data.version)) { location.reload(); return; }
       // anderes Design-Theme aktiv (Einstellung, Zeitraum, Dateien geändert) -> neu laden
       if (data.theme !== undefined && data.theme !== document.body.dataset.theme) { location.reload(); return; }
       simOffset = data.preview ? Date.parse(data.now) - Date.now() : 0;

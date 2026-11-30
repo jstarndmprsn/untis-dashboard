@@ -57,6 +57,31 @@ def asset_version():
     return h.hexdigest()[:8]
 
 
+def app_version(base=APP_DIR):
+    """Kennung des gesamten Programmstands (alle .py, Templates, CSS/JS in app/).
+    /heute und /thermal laden einmal neu, wenn sie sich ändert – d. h. nach einem Update,
+    sobald der Webserver mit der neuen Version läuft. Wird einmal beim Start berechnet."""
+    rels = []
+    for sub in ("", "templates", "static"):
+        d = os.path.join(base, sub)
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        rels += [os.path.join(sub, n) for n in names
+                 if not n.startswith(".") and os.path.isfile(os.path.join(d, n))
+                 and (sub or n.endswith(".py"))]
+    h = hashlib.sha1()
+    for rel in sorted(rels):
+        h.update(rel.encode() + b"\0")
+        try:
+            with open(os.path.join(base, rel), "rb") as f:
+                h.update(f.read())
+        except OSError:
+            pass
+    return h.hexdigest()[:8]
+
+
 def render_content(master):
     """Nur der wechselnde Teil der Seite (Tabelle bzw. Meldung).
     Enthält bewusst keine Uhrzeit -> ändert sich nur, wenn sich Daten ändern."""
@@ -91,6 +116,12 @@ def create_app(cfg):
     thermal.init(app)                   # Thermal-Dashboard /thermal (beide Tasten 2 s halten)
     themes.init(app, cfg)               # Design-Themes (THEME in config.env)
     version = asset_version()
+    # /heute und /thermal: Kennung des Programmstands in Seite (data-version) und API ("version")
+    app.config["RASPY_VERSION"] = app_version()
+
+    @app.context_processor
+    def inject_version():
+        return {"app_version": app.config["RASPY_VERSION"]}
 
     # Kennung = Programmstand + aktives Theme: ändert sich eins davon, lädt die Seite einmal neu
     def page_version():

@@ -178,6 +178,37 @@ def test_week_view_does_not_reload_forever(client):
         assert c.get("/content?theme=standard").headers["X-Version"] == dv.split("-probe@")[0]
 
 
+def test_today_and_system_page_do_not_reload_forever(client):
+    """/heute und /thermal: data-version der Seite = "version" der API – nur dann bleibt die Seite stehen
+    und lädt erst nach einem Update (neue Kennung) einmal neu. Unabhängig vom Theme."""
+    seen = set()
+    for theme in ("", "probe"):
+        c = client(theme)
+        for page, api in (("/heute", "/api/heute"), ("/thermal", "/api/thermal")):
+            for url in (page, page + "?theme=standard", page + "?theme=probe"):
+                html = c.get(url).get_data(as_text=True)
+                dv = re.search(r'<body[^>]* data-version="([0-9a-f]{8})"', html).group(1)
+                for _ in range(3):                  # bleibt gleich, solange der Server läuft
+                    assert c.get(api + url[len(page):]).get_json()["version"] == dv, url
+                # nach dem Neuladen kommen auch Skript und CSS der neuen Version (nicht aus dem Cache)
+                assert re.search(rf'/static/{page[1:]}\.js\?v={dv}"', html), url
+                assert re.search(rf'/static/{page[1:]}\.css\?v={dv}"', html), url
+                seen.add(dv)
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize("name", ["heute.js", "thermal.js"])
+def test_page_reloads_once_per_new_version(name):
+    """Die Seite vergleicht die Kennung der API mit ihrer eigenen und lädt pro Wechsel nur einmal neu."""
+    js = open(os.path.join(ROOT, "app", "static", name), encoding="utf-8").read()
+    fn = re.search(r"function isNewVersion\(v\) \{(.*?)\n\}", js, re.S).group(1)
+    assert "document.body.dataset.version" in fn
+    assert "!v || !mine || v === mine) return false" in fn          # gleiche/fehlende Kennung: nie
+    assert "sessionStorage.getItem(key) === step) return false" in fn   # derselbe Wechsel: nur einmal
+    assert re.search(r"catch \(e\) \{\s*return false;", fn)          # ohne Speicher: lieber gar nicht
+    assert re.search(r"if \(isNewVersion\(\w+\.version\)\) \{ location\.reload\(\); return; \}", js)
+
+
 def test_theme_limited_to_pages(client):
     c = client("nur-heute")
     assert "/themes/nur-heute/" in c.get("/heute").get_data(as_text=True)

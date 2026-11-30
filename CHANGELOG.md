@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Fixed
+
+- **The today view and the system page pick up updates by themselves.** Until now only the week
+  view reloaded after an update; `/heute` kept running the old script and styles until someone
+  pressed the Tab button or the Pi restarted. Both pages now get the program version from their API
+  (`version` in `/api/heute` and `/api/thermal`, `data-version` on the page) and reload **once**
+  when it changes – at most once per change, so they never keep reloading. As long as the version
+  stays the same nothing happens, and nothing looks different. Note: a page that is still running
+  an older version does not know about this yet – it needs one last manual reload (Tab button) or
+  a restart after updating to this version.
+
 ## v1.2.1 – 2026-11-30 – Theme decoration layer fix
 
 ### Fixed

@@ -23,7 +23,7 @@ from datetime import date, datetime, timedelta
 import icalendar
 import recurring_ical_events
 import requests
-from flask import jsonify, render_template, request
+from flask import current_app, jsonify, render_template, request
 
 import config
 import demo
@@ -725,6 +725,8 @@ def init(app, cfg, master):
             "status": {k: source_status(v) for k, v in _sources.items()},
             "notice": read_notice(_notice["path"]),
             "theme": themes.key_for("heute"),
+            # Programmstand – ändert er sich (Update eingespielt), lädt /heute einmal neu
+            "version": current_app.config.get("RASPY_VERSION", ""),
         })
 
 

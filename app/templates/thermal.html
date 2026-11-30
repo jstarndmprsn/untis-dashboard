@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <title>System</title>
-<link rel="stylesheet" href="/static/thermal.css?v=4">
+<link rel="stylesheet" href="/static/thermal.css?v={{ app_version }}">
 {% set th = theme_for("thermal") %}{% if th %}<link rel="stylesheet" href="{{ th.css }}">{% endif %}
 </head>
-<body class="page-thermal{% if th %} has-theme theme-{{ th.id }}{% endif %}">
+<body class="page-thermal{% if th %} has-theme theme-{{ th.id }}{% endif %}" data-version="{{ app_version }}">
 <div class="bg"></div>
 {% if th %}<div class="theme-back" aria-hidden="true"></div>{% endif %}
 <main class="wrap">
@@ -57,7 +57,7 @@
   </section>
 </main>
 {% if th %}<div class="theme-front" aria-hidden="true"></div>{% endif %}
-<script src="/static/thermal.js?v=3"></script>
+<script src="/static/thermal.js?v={{ app_version }}"></script>
 {% if th and th.js %}<script src="{{ th.js }}"></script>{% endif %}
 </body>
 </html>

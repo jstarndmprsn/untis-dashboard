@@ -1,5 +1,7 @@
 """Ganze App im Demo-Modus: Seiten antworten, Daten sind da, nichts Geheimes in /api/heute."""
 import argparse
+import os
+import shutil
 
 import pytest
 
@@ -62,3 +64,26 @@ def test_notice_from_status_file(client, tmp_path, monkeypatch):
     assert client.get("/api/heute").get_json()["notice"] == "Update läuft"
     f.unlink()
     assert client.get("/api/heute").get_json()["notice"] is None
+
+
+def test_app_version_follows_program_files(tmp_path):
+    """Kennung für /heute und /thermal: ändert sich mit jedem Programmstand (Update), sonst nie."""
+    src = os.path.dirname(os.path.abspath(server.__file__))
+    app = tmp_path / "app"
+    shutil.copytree(src, app, ignore=shutil.ignore_patterns("__pycache__", ".*"))
+    v = server.app_version(str(app))
+    assert v == server.app_version(src) == server.app_version(str(app))
+    # Laufzeit-/Systemdateien und Zeitstempel zählen nicht
+    (app / "__pycache__").mkdir()
+    (app / "__pycache__" / "x.pyc").write_bytes(b"x")
+    (app / "static" / ".DS_Store").write_bytes(b"x")
+    os.utime(app / "static" / "heute.js", (0, 0))
+    assert server.app_version(str(app)) == v
+    for rel in ("static/heute.js", "static/heute.css", "templates/heute.html", "dashboard.py",
+                "static/thermal.js", "thermal.py"):
+        f = app / rel
+        old = f.read_bytes()
+        f.write_bytes(old + b"\n")
+        assert server.app_version(str(app)) != v, rel
+        f.write_bytes(old)
+    assert server.app_version(str(app)) == v
