@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v1.2.1 – 2026-11-30 – Theme decoration layer fix
+
+### Fixed
+
+- **`.theme-back` is visible now.** On the today view and the system page the body background was
+  painted over everything behind the content, so a theme's back decoration (and the colour glow
+  `--bg-glow`) never showed. With a theme active the body background is now transparent.
+  Without a theme nothing changes.
+
 ## v1.2.0 – 2026-11-30 – Design themes and diagnostics log
 
 ### Added – design themes
