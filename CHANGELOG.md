@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.0 – 2026-11-30 – Design themes and diagnostics log
+
 ### Added – design themes
 
 - **Ready for themes** (a Christmas look, school colours …): a theme is a folder `themes/<name>/`
@@ -37,6 +39,8 @@
   problems, the last 7 days with the usual time of day, a tip and the newest entries, without a
   laptop or SSH. Its data (`/api/diag`) is only served to the Pi itself, even with `LAN_ACCESS=1`.
   Without the extra the page is unchanged.
+
+## v1.0.0 – v1.1.0 – November 2026
 
 ### Added – calendar colours in the settings
 
