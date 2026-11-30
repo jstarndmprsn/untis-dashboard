@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.2.2 – 2026-11-30 – Pages pick up updates
+
 ### Fixed
 
 - **The today view and the system page pick up updates by themselves.** Until now only the week
