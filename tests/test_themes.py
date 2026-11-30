@@ -136,6 +136,38 @@ def test_theme_is_included_everywhere(client):
     assert key.startswith("probe@") and f'data-theme="{key}"' in c.get("/heute").get_data(as_text=True)
 
 
+def css_rules(name):
+    """(Selektor, Deklarationen) aller Regeln einer Seiten-CSS, ohne Kommentare."""
+    css = open(os.path.join(ROOT, "app", "static", name), encoding="utf-8").read()
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return [(s.strip(), d.strip()) for s, d in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+
+
+def test_theme_back_is_visible_only_with_theme(client):
+    """Der body-Hintergrund verdeckt alles mit z-index -1 (.bg, .theme-back), wenn auch html einen
+    hat (heute, thermal). Mit Theme wird er durchsichtig – ohne Theme darf sich nichts ändern."""
+    pages = (("/heute", "heute.css"), ("/", "woche.css"), ("/thermal", "thermal.css"))
+    plain = client("")                  # nacheinander: die Theme-Einstellung ist modulweit
+    for url, _ in pages:
+        assert "has-theme" not in plain.get(url).get_data(as_text=True), url
+    themed = client("probe")
+    for url, css in pages:
+        body = re.search(r'<body class="([^"]*)"', themed.get(url).get_data(as_text=True)).group(1)
+        assert "has-theme" in body.split(), url
+        rules = css_rules(css)
+        # die neue Regel greift nur über die Klasse, die es ohne Theme nicht gibt
+        for sel, decl in rules:
+            if "has-theme" in sel:
+                assert all(s.strip().startswith("body.has-theme") for s in sel.split(",")), (css, sel)
+            elif re.search(r"(^|,)\s*body\b", sel) and "background" in decl:
+                assert "transparent" not in decl, (css, sel)        # ohne Theme bleibt --bg
+        html_bg = any(re.search(r"(^|,)\s*html\b", s) and "background" in d for s, d in rules)
+        if html_bg:     # html und body mit Hintergrund -> body muss mit Theme durchsichtig werden
+            assert ("body.has-theme", "background: transparent;") in rules, css
+        else:           # nur body: Chrome legt ihn auf die Leinwand, .theme-back ist schon sichtbar
+            assert not any("has-theme" in s for s, _ in rules), css
+
+
 def test_week_view_does_not_reload_forever(client):
     """data-version der Seite = X-Version von /content, sonst lädt die Wochenansicht ständig neu."""
     for theme in ("", "probe"):

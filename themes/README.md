@@ -91,7 +91,12 @@ Every page has two empty, full-screen layers while a theme is active – clicks 
 
 Give them a `background`, `::before`/`::after`, or fill them from `theme.js`. Don't cover the
 timetable: decoration belongs at the edges, and anything in front should be small or see-through.
-The body also gets the class `theme-<id>` if you want to style something only for one theme.
+The body also gets the classes `has-theme` and `theme-<id>` if you want to style something only for one theme.
+
+`.theme-back` really sits in front of the background (until v1.2.0 the page background covered it,
+so themes needed `body { background: transparent }` – that's no longer necessary). For the same
+reason the built-in colour glow `--bg-glow` on the today view and the system page only shows up
+while a theme is active – set `--bg-glow: none` if your theme should have a plain `--bg`.
 
 ## Pictures and fonts
 

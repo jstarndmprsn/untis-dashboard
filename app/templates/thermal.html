@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <title>System</title>
-<link rel="stylesheet" href="/static/thermal.css?v=3">
+<link rel="stylesheet" href="/static/thermal.css?v=4">
 {% set th = theme_for("thermal") %}{% if th %}<link rel="stylesheet" href="{{ th.css }}">{% endif %}
 </head>
-<body class="page-thermal{% if th %} theme-{{ th.id }}{% endif %}">
+<body class="page-thermal{% if th %} has-theme theme-{{ th.id }}{% endif %}">
 <div class="bg"></div>
 {% if th %}<div class="theme-back" aria-hidden="true"></div>{% endif %}
 <main class="wrap">

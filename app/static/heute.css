@@ -225,3 +225,6 @@ html, body {
 .theme-back, .theme-front { position: fixed; inset: 0; pointer-events: none; }
 .theme-back { z-index: -1; }
 .theme-front { z-index: 1000; }
+/* Der body-Hintergrund würde über allem mit z-index -1 liegen (.bg und .theme-back). Mit Theme
+   übernimmt .bg (--bg-glow über --bg) den Hintergrund; ohne Theme bleibt alles wie bisher. */
+body.has-theme { background: transparent; }

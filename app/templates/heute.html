@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <title>Heute · lädt</title>
-<link rel="stylesheet" href="/static/heute.css?v=6">
+<link rel="stylesheet" href="/static/heute.css?v=7">
 {% set th = theme_for("heute") %}{% if th %}<link rel="stylesheet" href="{{ th.css }}">{% endif %}
 </head>
-<body class="page-heute{{ '' if calendar else ' no-calendar' }}{% if th %} theme-{{ th.id }}{% endif %}"
+<body class="page-heute{{ '' if calendar else ' no-calendar' }}{% if th %} has-theme theme-{{ th.id }}{% endif %}"
       data-theme="{{ th.key if th else '' }}">
 <div class="bg"></div>
 {% if th %}<div class="theme-back" aria-hidden="true"></div>{% endif %}

@@ -6,7 +6,8 @@
 /* ── All pages ── (a value set here applies to /heute, the week view and the system page) */
 :root {
   /* --bg: #121317; */                 /* page background (week view: #111) */
-  /* --bg-glow: none; */               /* layers over --bg: gradients or url("bg.jpg") center / cover */
+  /* --bg-glow: none; */               /* layers over --bg; built-in: a soft colour glow (today, system).
+                                        none = plain --bg; or gradients / url("bg.jpg") center / cover */
   /* --text: #f5f5f7; */
   /* --muted: rgba(245, 245, 247, 0.55); */
   /* --faint: rgba(245, 245, 247, 0.32); */
